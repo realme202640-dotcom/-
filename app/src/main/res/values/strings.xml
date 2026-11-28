@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">بصمة رقمية</string>
+    <string name="auth_title">درع الخصوصية والبصمة الرقمية</string>
+    <string name="auth_subtitle">افحص بصمتك الرقمية عبر واجهات المنصات العامة، وتابع تطور التعرض مع توصيات الذكاء الاصطناعي.</string>
+    <string name="sign_in_google">تسجيل الدخول عبر Google</string>
+    <string name="sign_out">تسجيل الخروج</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_history">السجل</string>
+    <string name="nav_compare">المقارنة</string>
+    <string name="nav_ai_guard">حارس الخصوصية</string>
+    <string name="verify_account">تحقق من الحساب</string>
+    <string name="export_pdf">تصدير تقرير PDF</string>
+</resources>

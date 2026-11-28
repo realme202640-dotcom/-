@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "ScanRecord": {
+      "title": "ScanRecord",
+      "description": "A digital footprint scan record saved for the authenticated user, containing real public platform results and AI privacy insights.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "identifier": {
+          "type": "string",
+          "description": "The scanned identifier (phone, email, or username)."
+        },
+        "identifierType": {
+          "type": "string",
+          "enum": ["PHONE", "EMAIL", "USERNAME"],
+          "description": "Type of scanned identifier."
+        },
+        "primaryUsername": {
+          "type": "string",
+          "description": "Primary discovered or normalized username for display in history."
+        },
+        "exposureScore": {
+          "type": "integer",
+          "description": "Computed digital exposure score from 0 to 100."
+        },
+        "overallSensitivity": {
+          "type": "string",
+          "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"],
+          "description": "Overall sensitivity level."
+        },
+        "totalChecked": {
+          "type": "integer",
+          "description": "Total number of platforms checked in this scan."
+        },
+        "foundCount": {
+          "type": "integer",
+          "description": "Number of confirmed public accounts or exposures found."
+        },
+        "verifyCount": {
+          "type": "integer",
+          "description": "Number of platforms requiring direct manual user verification."
+        },
+        "aiSummary": {
+          "type": "string",
+          "description": "Gemini AI summary of personal data exposure."
+        },
+        "aiPatterns": {
+          "type": "string",
+          "description": "Gemini AI pattern analysis across platforms and history."
+        },
+        "aiRecommendations": {
+          "type": "array",
+          "description": "Personalized privacy hardening recommendations from Gemini AI."
+        },
+        "accounts": {
+          "type": "array",
+          "description": "Bounded list of discovered platform check results."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the scan was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the scan was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "identifier",
+        "identifierType",
+        "primaryUsername",
+        "exposureScore",
+        "overallSensitivity",
+        "totalChecked",
+        "foundCount",
+        "verifyCount",
+        "aiSummary",
+        "aiPatterns",
+        "aiRecommendations",
+        "accounts",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/scans/{scanId}": {
+      "schema": {
+        "$ref": "#/entities/ScanRecord"
+      },
+      "description": "User-isolated subcollection storing digital footprint scan records and longitudinal exposure history."
+    }
+  }
+}

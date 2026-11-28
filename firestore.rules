@@ -1,0 +1,137 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidIdentifierType(t) {
+      return t in ['PHONE', 'EMAIL', 'USERNAME'];
+    }
+
+    function isValidSensitivity(s) {
+      return s in ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
+    }
+
+    function isValidScanRecord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.identifier is string &&
+             data.identifier.size() >= 1 &&
+             data.identifier.size() <= 160 &&
+             data.identifierType is string &&
+             isValidIdentifierType(data.identifierType) &&
+             data.primaryUsername is string &&
+             data.primaryUsername.size() <= 120 &&
+             data.exposureScore is int &&
+             data.exposureScore >= 0 &&
+             data.exposureScore <= 100 &&
+             data.overallSensitivity is string &&
+             isValidSensitivity(data.overallSensitivity) &&
+             data.totalChecked is int &&
+             data.totalChecked >= 0 &&
+             data.totalChecked <= 100 &&
+             data.foundCount is int &&
+             data.foundCount >= 0 &&
+             data.foundCount <= 100 &&
+             data.verifyCount is int &&
+             data.verifyCount >= 0 &&
+             data.verifyCount <= 100 &&
+             data.aiSummary is string &&
+             data.aiSummary.size() <= 4000 &&
+             data.aiPatterns is string &&
+             data.aiPatterns.size() <= 2000 &&
+             data.aiRecommendations is list &&
+             data.aiRecommendations.size() <= 15 &&
+             (data.aiRecommendations.size() == 0 || data.aiRecommendations[0] is string) &&
+             data.accounts is list &&
+             data.accounts.size() <= 30 &&
+             (data.accounts.size() == 0 || data.accounts[0] is map) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/scans/{scanId} {
+      allow get: if isOwner(userId) && isValidId(scanId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(scanId) &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'identifier',
+                         'identifierType',
+                         'primaryUsername',
+                         'exposureScore',
+                         'overallSensitivity',
+                         'totalChecked',
+                         'foundCount',
+                         'verifyCount',
+                         'aiSummary',
+                         'aiPatterns',
+                         'aiRecommendations',
+                         'accounts',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'identifier',
+                         'identifierType',
+                         'primaryUsername',
+                         'exposureScore',
+                         'overallSensitivity',
+                         'totalChecked',
+                         'foundCount',
+                         'verifyCount',
+                         'aiSummary',
+                         'aiPatterns',
+                         'aiRecommendations',
+                         'accounts',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       isValidScanRecord(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(scanId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().identifier == existing().identifier &&
+                       incoming().identifierType == existing().identifierType &&
+                       isValidScanRecord(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'aiSummary',
+                         'aiPatterns',
+                         'aiRecommendations',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(scanId);
+    }
+  }
+}
